@@ -1,6 +1,6 @@
 package com.example.foodie.screens
 
-// --- Imports needed for the new layout ---
+import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -9,24 +9,29 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.foodie.R
+import kotlinx.coroutines.delay
+
 @Composable
 fun HomeScreen(navController: NavController) {
-    // --- 1. Theme (Same as Login/Registration) ---
+    val context = LocalContext.current
+
+    // --- Theme ---
     val primaryColor = Color(0xFF4CAF50)
     val darkTextColor = Color(0xFF333333)
     val backgroundColorStart = Color(0xFFF1F8E9)
@@ -35,34 +40,105 @@ fun HomeScreen(navController: NavController) {
         colors = listOf(backgroundColorStart, backgroundColorEnd)
     )
 
-    // --- 2. Category List ---
-    // Your 4 categories
+    // --- Timer Logic ---
+    var timeLeft by remember { mutableLongStateOf(600L) }
+    LaunchedEffect(key1 = timeLeft) {
+        if (timeLeft > 0) {
+            delay(1000L)
+            timeLeft -= 1
+        }
+    }
+    val minutes = timeLeft / 60
+    val seconds = timeLeft % 60
+    val timeString = String.format("%02d:%02d", minutes, seconds)
+
     val categories = listOf("Burger", "Pizza", "Asian", "Syrian")
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(brush = gradientBrush)
-            .padding(16.dp), // Overall screen padding
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // --- 3. Header ---
-        Text(
-            text = "Find Your Craving",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = darkTextColor
-        )
-        Spacer(modifier = Modifier.height(24.dp))
+        // --- Header Row ---
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Find Your Craving",
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                color = darkTextColor
+            )
 
-        // --- 4. Grid of Categories ---
-        // A LazyVerticalGrid is perfect for a 2x2 category layout
+            // Log Out Button
+            IconButton(onClick = {
+                val sessionPref = context.getSharedPreferences("FoodieSession", Context.MODE_PRIVATE)
+                with (sessionPref.edit()) {
+                    clear()
+                    apply()
+                }
+                navController.navigate("login") {
+                    popUpTo("splash") { inclusive = true }
+                }
+            }) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                    contentDescription = "Log Out",
+                    tint = Color.Red
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 🌟 SPECIAL OFFER CARD (CLICKABLE) 🌟
+        Card(
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEB3B)), // Yellow
+            shape = RoundedCornerShape(12.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp)
+                // 🌟 CLICK LOGIC: Go to "The Patty Shack" in "Burger" category 🌟
+                .clickable {
+                    navController.navigate("order/The Patty Shack/Burger")
+                }
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "⚡ FLASH SALE ENDS IN: $timeString ⚡",
+                    color = Color.Red,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 18.sp
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "50% OFF at The Patty Shack (Burgers)",
+                    color = Color.Black,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp
+                )
+                Text(
+                    text = "Tap here to claim deal >",
+                    color = Color.DarkGray,
+                    fontSize = 14.sp
+                )
+            }
+        }
+
+        // --- Grid of Categories ---
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2), // We want 2 columns
+            columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(8.dp)
         ) {
             items(categories) { categoryName ->
-                // We pass each category name to a reusable Card composable
                 CategoryCard(
                     categoryName = categoryName,
                     darkTextColor = darkTextColor,
@@ -75,7 +151,6 @@ fun HomeScreen(navController: NavController) {
     }
 }
 
-
 @Composable
 fun CategoryCard(
     categoryName: String,
@@ -84,7 +159,7 @@ fun CategoryCard(
 ) {
     Card(
         modifier = Modifier
-            .padding(30.dp) // <-- I INCREASED THIS PADDING
+            .padding(12.dp)
             .fillMaxWidth()
             .aspectRatio(1f)
             .clickable { onClick() },
@@ -98,7 +173,6 @@ fun CategoryCard(
                 .padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
             val imageRes = when (categoryName) {
                 "Burger" -> R.drawable.burger
                 "Pizza"  -> R.drawable.pizza

@@ -1,15 +1,18 @@
 package com.example.foodie.screens
 
-import android.util.Patterns // For email validation
+import android.content.Context
+import android.util.Patterns
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.* // Import Material 3 components
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -18,17 +21,18 @@ import androidx.navigation.NavController
 
 @Composable
 fun RegistrationScreen(navController: NavController) {
-    // --- State for Text Fields ---
+    val context = LocalContext.current
+
+    // --- State ---
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
 
-    // --- State for Validation Errors ---
     var emailError by remember { mutableStateOf("") }
     var passwordError by remember { mutableStateOf("") }
     var confirmPasswordError by remember { mutableStateOf("") }
 
-    // --- 1. Theme Colors & Gradient (Same as Login) ---
+    // --- Theme ---
     val primaryColor = Color(0xFF4CAF50)
     val backgroundColorStart = Color(0xFFF1F8E9)
     val backgroundColorEnd = Color(0xFFFFFFFF)
@@ -39,7 +43,7 @@ fun RegistrationScreen(navController: NavController) {
         colors = listOf(backgroundColorStart, backgroundColorEnd)
     )
 
-    // --- 2. Main Layout with Gradient ---
+    // --- UI Layout ---
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -48,12 +52,8 @@ fun RegistrationScreen(navController: NavController) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
-        // --- 3. Clean UI with a Card ---
         Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             shape = RoundedCornerShape(16.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White)
@@ -62,155 +62,91 @@ fun RegistrationScreen(navController: NavController) {
                 modifier = Modifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-
-                // --- Header Text ---
-                Text(
-                    text = "Create Account",
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = darkTextColor
-                )
-                Text(
-                    text = "Join the Foodie community",
-                    fontSize = 16.sp,
-                    color = lightTextColor
-                )
+                Text(text = "Create Account", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = darkTextColor)
+                Text(text = "Join the Foodie community", fontSize = 16.sp, color = lightTextColor)
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // --- Email Field (Styled) ---
+                // --- Email ---
                 OutlinedTextField(
                     value = email,
-                    onValueChange = {
-                        email = it
-                        emailError = "" // Clear error on change
-                    },
+                    onValueChange = { email = it; emailError = "" },
                     label = { Text("Email") },
                     isError = emailError.isNotEmpty(),
-                    supportingText = {
-                        if (emailError.isNotEmpty()) {
-                            Text(text = emailError)
-                        }
-                    },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = primaryColor,
-                        focusedLabelColor = primaryColor,
-                        cursorColor = primaryColor
-                    )
+                    colors = TextFieldDefaults.colors(focusedIndicatorColor = primaryColor, focusedLabelColor = primaryColor, cursorColor = primaryColor)
                 )
+                if (emailError.isNotEmpty()) Text(text = emailError, color = Color.Red, fontSize = 12.sp)
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // --- Password Field (Styled) ---
+                // --- Password ---
                 OutlinedTextField(
                     value = password,
-                    onValueChange = {
-                        password = it
-                        passwordError = ""
-                    },
+                    onValueChange = { password = it; passwordError = "" },
                     label = { Text("Password") },
                     visualTransformation = PasswordVisualTransformation(),
                     isError = passwordError.isNotEmpty(),
-                    supportingText = {
-                        if (passwordError.isNotEmpty()) {
-                            Text(text = passwordError)
-                        }
-                    },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = primaryColor,
-                        focusedLabelColor = primaryColor,
-                        cursorColor = primaryColor
-                    )
+                    colors = TextFieldDefaults.colors(focusedIndicatorColor = primaryColor, focusedLabelColor = primaryColor, cursorColor = primaryColor)
                 )
+                if (passwordError.isNotEmpty()) Text(text = passwordError, color = Color.Red, fontSize = 12.sp)
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // --- Confirm Password Field (Styled) ---
+                // --- Confirm Password ---
                 OutlinedTextField(
                     value = confirmPassword,
-                    onValueChange = {
-                        confirmPassword = it
-                        confirmPasswordError = ""
-                    },
+                    onValueChange = { confirmPassword = it; confirmPasswordError = "" },
                     label = { Text("Confirm Password") },
                     visualTransformation = PasswordVisualTransformation(),
                     isError = confirmPasswordError.isNotEmpty(),
-                    supportingText = {
-                        if (confirmPasswordError.isNotEmpty()) {
-                            Text(text = confirmPasswordError)
-                        }
-                    },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = primaryColor,
-                        focusedLabelColor = primaryColor,
-                        cursorColor = primaryColor
-                    )
+                    colors = TextFieldDefaults.colors(focusedIndicatorColor = primaryColor, focusedLabelColor = primaryColor, cursorColor = primaryColor)
                 )
+                if (confirmPasswordError.isNotEmpty()) Text(text = confirmPasswordError, color = Color.Red, fontSize = 12.sp)
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // --- 4. Styled Register Button ---
+                // --- Register Button ---
                 Button(
                     onClick = {
-                        // --- Run Validation Logic ---
                         var isValid = true
 
-                        // 1. Validate Email
-                        if (email.isBlank()) {
-                            emailError = "Email cannot be empty"
-                            isValid = false
-                        } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                            emailError = "Please enter a valid email format"
-                            isValid = false
+                        // 1. Validation Logic
+                        if (email.isBlank() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                            emailError = "Invalid email"; isValid = false
+                        }
+                        if (password.length < 6) {
+                            passwordError = "Password must be 6+ chars"; isValid = false
+                        }
+                        if (password != confirmPassword) {
+                            confirmPasswordError = "Passwords do not match"; isValid = false
                         }
 
-                        // 2. Validate Password
-                        if (password.isBlank()) {
-                            passwordError = "Password cannot be empty"
-                            isValid = false
-                        } else if (password.length < 6) {
-                            passwordError = "Password must be at least 6 characters"
-                            isValid = false
-                        }
-
-                        // 3. Validate Confirm Password
-                        if (confirmPassword.isBlank()) {
-                            confirmPasswordError = "Please confirm your password"
-                            isValid = false
-                        } else if (password != confirmPassword) {
-                            confirmPasswordError = "Passwords do not match"
-                            isValid = false
-                        }
-
-                        // 4. Navigate only if all checks pass
                         if (isValid) {
-                            // On success, navigate to the login screen
-                            // so the user can sign in.
+                            // 🌟 SAVE USER TO "DATABASE" 🌟
+                            val userDB = context.getSharedPreferences("UserDatabase", Context.MODE_PRIVATE)
+                            val editor = userDB.edit()
+                            editor.putString(email, password) // Save Email as Key, Password as Value
+                            editor.apply()
+
+                            Toast.makeText(context, "Registration Successful!", Toast.LENGTH_SHORT).show()
                             navController.navigate("login")
+                        } else {
+                            Toast.makeText(context, "Please fix errors", Toast.LENGTH_SHORT).show()
                         }
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(text = "Register", fontSize = 16.sp)
                 }
             }
-        } // End of Card
-
+        }
         Spacer(modifier = Modifier.height(24.dp))
-
-        // --- 5. Styled Login Button (Secondary Action) ---
         TextButton(onClick = { navController.navigate("login") }) {
-            Text(
-                text = "Already have an account? Login",
-                color = primaryColor,
-                fontWeight = FontWeight.SemiBold
-            )
+            Text(text = "Already have an account? Login", color = primaryColor, fontWeight = FontWeight.SemiBold)
         }
     }
 }

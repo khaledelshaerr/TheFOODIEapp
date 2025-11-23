@@ -1,6 +1,5 @@
 package com.example.foodie.screens
 
-// --- Imports ---
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -26,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 
-// --- 1. A Data Class for our Restaurant ---
+// --- Data Class ---
 data class Restaurant(
     val name: String,
     val price: String // e.g., "$", "$$", "$$$"
@@ -38,7 +37,7 @@ fun RestaurantScreen(
     categoryName: String?
 ) {
 
-    // --- 2. Theme (Same as other screens) ---
+    // --- Theme ---
     val primaryColor = Color(0xFF4CAF50)
     val darkTextColor = Color(0xFF333333)
     val backgroundColorStart = Color(0xFFF1F8E9)
@@ -47,7 +46,7 @@ fun RestaurantScreen(
         colors = listOf(backgroundColorStart, backgroundColorEnd)
     )
 
-    // --- 3. Dynamic Restaurant Lists ---
+    // --- Dynamic Lists based on Category ---
     val restaurantList = when (categoryName) {
         "Burger" -> listOf(
             Restaurant("The Patty Shack", "$$"),
@@ -73,19 +72,17 @@ fun RestaurantScreen(
             Restaurant("Yasmine Palace", "$$$"),
             Restaurant("Beirut Nights", "$$")
         )
-        else -> emptyList() // Default to an empty list
+        else -> emptyList()
     }
 
-    // --- 4. Main Layout ---
+    // --- Layout ---
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(brush = gradientBrush)
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            // --- 5. Header Area ---
+        Column(modifier = Modifier.fillMaxSize()) {
+
             Spacer(modifier = Modifier.height(64.dp))
 
             Text(
@@ -97,7 +94,6 @@ fun RestaurantScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
 
-            // --- 6. Scrollable List of Restaurants ---
             LazyColumn(
                 contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp)
             ) {
@@ -107,20 +103,19 @@ fun RestaurantScreen(
                         primaryColor = primaryColor,
                         darkTextColor = darkTextColor,
                         onClick = {
-                            // 🌟 NAVIGATION FIX 🌟
-                            // Navigate to the OrderScreen, passing the restaurant's name
-                            // as the ID. The NavHost in MainActivity must be set up to
-                            // accept this parameter ("order/{restaurantId}").
-                            navController.navigate("order/${restaurant.name}")
+                            // 🌟 THIS IS THE UPDATE 🌟
+                            // We now pass the category name along with the restaurant ID
+                            val safeCategory = categoryName ?: "Burger"
+                            navController.navigate("order/${restaurant.name}/$safeCategory")
                         }
                     )
                 }
             }
         }
 
-        // --- 7. Back Button (Unchanged) ---
+        // Back Button
         IconButton(
-            onClick = { navController.popBackStack() }, // Go back
+            onClick = { navController.popBackStack() },
             modifier = Modifier
                 .padding(16.dp)
                 .align(Alignment.TopStart)
@@ -136,9 +131,6 @@ fun RestaurantScreen(
     }
 }
 
-/**
- * A reusable Composable for a single restaurant row in the list.
- */
 @Composable
 fun RestaurantListItem(
     restaurant: Restaurant,
@@ -150,7 +142,6 @@ fun RestaurantListItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp)
-            // 🌟 CLICK HANDLER IS HERE 🌟
             .clickable { onClick() },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -160,18 +151,13 @@ fun RestaurantListItem(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Restaurant Name
             Text(
                 text = restaurant.name,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = darkTextColor
             )
-
-            // This spacer pushes the price to the end
             Spacer(modifier = Modifier.weight(1f))
-
-            // Price Rating
             Text(
                 text = restaurant.price,
                 fontSize = 16.sp,
